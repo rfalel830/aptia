@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aptia - Adminlingo (Mapa Curvo Corregido)</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DISEÑO DE LA APP, CÓDIGO DE COLORES --- */
+        :root {
+            --bg-color: #f7f9fa; --white: #ffffff;
+            --primary-blue: #1cb0f6; --primary-green: #58cc02; --primary-red: #ff4b4b; --primary-gold: #ffc800;
+            --text-color: #4b4b4b; --border-color: #e5e5e5;
+            
+            --c-rrhh: #ce82ff; --c-rrhh-dark: #a568cc;
+            --c-fin: #1cb0f6; --c-fin-dark: #1480b3;
+            --c-prod: #ff9600; --c-prod-dark: #cc7800;
+            --c-eco: #20c997;  --c-eco-dark: #12b082;
+            --c-eval: #f06595; --c-eval-dark: #d64072;
+        }
+
+        body { font-family: 'Nunito', sans-serif; margin: 0; background-color: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; height: 100vh; overflow: hidden; }
+        .app-container { width: 100%; max-width: 450px; background-color: var(--white); height: 100%; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 40px rgba(0,0,0,0.1); }
+
+        /* --- BARRA SUPERIOR (VIDAS Y LOGO) --- */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; border-bottom: 2px solid var(--border-color); background: var(--white); z-index: 100; }
+        .lives-container { display: flex; align-items: center; gap: 5px; color: var(--primary-red); font-weight: 800; font-size: 1.2rem; }
+        .timer-badge { font-size: 0.8rem; background: #f1f3f5; color: #888; padding: 4px 8px; border-radius: 12px; margin-left: 10px; display: none; }
+
+        /* --- BARRA DE NAVEGACIÓN --- */
+        .navbar { display: flex; justify-content: space-around; padding: 12px 0; border-top: 2px solid var(--border-color); background: var(--white); z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; color: #afafaf; flex: 1; transition: all 0.2s; text-decoration: none;}
+        .nav-item.active { color: var(--primary-blue); transform: scale(1.05); }
+        .nav-text { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 4px; }
+
+        /* --- PANTALLAS (SCREEN) --- */
+        .screen { flex: 1; overflow-y: auto; display: none; flex-direction: column; padding: 25px; padding-bottom: 100px; scroll-behavior: smooth; }
+        .active-screen { display: flex; }
+
+        /* --- INICIO (HOME) --- */
+        .home-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid var(--border-color); }
+        .mascot-img { width: 120px; height: 120px; object-fit: contain; margin-bottom: 15px; border-radius: 25px; background: #fff; padding: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .name-box { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; width: 100%; }
+        #userNameInput { font-family: 'Nunito', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--text-color); background-color: transparent; border: none; text-align: center; width: 100%; outline: none; padding: 5px; pointer-events: none; }
+        
+        .btn-main { width: 100%; padding: 18px; border-radius: 18px; border: none; border-bottom: 5px solid rgba(0,0,0,0.2); background-color: var(--primary-green); color: white; font-size: 1.1rem; font-weight: 800; text-transform: uppercase; cursor: pointer; margin-bottom: 30px; }
+        .btn-main:active { transform: translateY(4px); border-bottom-width: 1px; margin-bottom: 34px; }
+        .btn-gold { background: linear-gradient(180deg, #ffc800 0%, #ffb600 100%); border-bottom-color: #d4a000; color: #5c4100; }
+
+        .stats-section { display: flex; flex-direction: column; gap: 20px; }
+        .big-stat-card { display: flex; align-items: center; padding: 20px; border: 2px solid var(--border-color); border-radius: 20px; background: #fff; box-shadow: 0 4px 0 var(--border-color); }
+        .big-donut { width: 75px; height: 75px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 20px; }
+        .donut-inner { width: 58px; height: 58px; background: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 800; font-size: 1.1rem; }
+        .mini-stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 10px; }
+        .mini-stat-card { border: 2px solid var(--border-color); border-radius: 15px; padding: 10px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 3px 0 var(--border-color); }
+        .mini-donut { width: 40px; height: 40px; border-radius: 50%; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; }
+        .mini-inner { width: 28px; height: 28px; background: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.65rem; font-weight: 800; }
+
+        /* --- RUTA --- */
+        .area-btn { width: 90%; max-width: 320px; margin: 0 auto 15px auto; padding: 20px; border-radius: 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; color: white; font-weight: 800; font-size: 1.1rem; border: none; position: relative; top: 0; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+        .area-btn:active { top: 4px; box-shadow: none; margin-bottom: 19px; }
+        
+        /* --- MAPA CURVO --- */
+        .path-header { display: flex; align-items: center; margin-bottom: 0; position: sticky; top: 0; background: rgba(255,255,255,0.95); z-index: 50; padding: 15px 0; border-bottom: 1px solid #eee; backdrop-filter: blur(5px); }
+        .path-title { padding: 10px 25px; border-radius: 30px; color: white; font-weight: 800; text-transform: uppercase; flex: 1; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        .snake-wrapper { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 100px; }
+        .snake-map { position: relative; width: 100%; margin-top: 20px; overflow: visible; }
+        
+        .level-btn { width: 70px; height: 70px; border-radius: 50%; position: absolute; z-index: 5; display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 1.6rem; color: white; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,0.2); border: 5px solid white; transition: transform 0.1s; }
+        .level-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important; }
+
+        /* --- PERFIL Y FREEMIUM --- */
+        .profile-card { background: white; border: 2px solid var(--border-color); border-radius: 20px; padding: 30px; text-align: center; box-shadow: 0 8px 0 var(--border-color); margin-bottom: 30px; }
+        .prof-img-edit { width: 100px; height: 100px; border-radius: 50%; background: #eee; margin: 0 auto 20px; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; position: relative; }
+        .prof-img-edit img { width: 100%; height: 100%; object-fit: cover; }
+        .edit-overlay { position: absolute; bottom: 0; background: rgba(0,0,0,0.5); width: 100%; padding: 5px 0; color: white; font-size: 0.7rem; font-weight: bold; }
+        .prof-input { font-family: 'Nunito', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text-color); border: 2px dashed #ccc; border-radius: 12px; text-align: center; width: 80%; padding: 10px; margin-bottom: 15px; outline: none; }
+        .badge-free { background: #f0f2f5; color: #888; padding: 8px 16px; border-radius: 20px; font-weight: 800; font-size: 0.85rem; display: inline-block; margin-bottom: 25px; letter-spacing: 1px; }
+
+        /* --- MOTOR DE JUEGO --- */
+        #quizModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 200; display: none; flex-direction: column; padding: 25px; box-sizing: border-box; }
+        .q-header { display: flex; align-items: center; margin-bottom: 30px; }
+        .q-bar-bg { flex: 1; height: 16px; background: #e5e5e5; border-radius: 8px; margin-left: 15px; overflow: hidden; }
+        .q-bar-fill { height: 100%; background: var(--primary-green); width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 8px; }
+        .feedback-area { margin-top: auto; padding-top: 20px; border-top: 2px solid var(--border-color); display: none; animation: slideUp 0.3s ease; }
+        .fb-btn { width: 100%; padding: 18px; border-radius: 16px; border: none; font-weight: 800; color: white; font-size: 1.1rem; text-transform: uppercase; cursor: pointer; border-bottom: 4px solid rgba(0,0,0,0.2); }
+        .fb-btn:active { transform: translateY(4px); border-bottom: 0; }
+
+        /* ESTILOS JUEGOS */
+        .game-container { flex:1; display:none; flex-direction:column; justify-content:center; align-items:center; width:100%; }
+        .theory-icon-box { width: 80px; height: 80px; border-radius: 50%; background: #e0f2ff; display: flex; justify-content: center; align-items: center; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .theory-title { font-size: 1.6rem; font-weight: 800; color: var(--text-color); margin: 0 0 15px 0; text-align: center; }
+        .theory-text { font-size: 1.1rem; color: #666; line-height: 1.6; margin-bottom: 40px; max-width: 90%; text-align: center; }
+        
+        .match-layout { display: flex; width: 100%; justify-content: space-between; gap: 10px; }
+        .match-col { flex: 1; display: flex; flex-direction: column; gap: 15px; }
+        .match-btn-left { padding: 20px 10px; background: #eef7ff; border: 2px solid #bce0fd; border-radius: 12px; color: #1cb0f6; font-weight: 800; font-size: 0.85rem; text-align: center; cursor: pointer; box-shadow: 0 4px 0 #bce0fd; transition: all 0.1s; }
+        .match-btn-left.selected { background: #1cb0f6; color: white; border-color: #1480b3; box-shadow: 0 4px 0 #1480b3; transform: scale(1.02); }
+        .match-btn-right { padding: 20px 10px; background: white; border: 2px solid #e5e5e5; border-radius: 25px; color: #555; font-weight: 700; font-size: 0.8rem; text-align: center; cursor: pointer; box-shadow: 0 4px 0 #e5e5e5; transition: all 0.1s; }
+        .match-btn-right.active { border-color: #58cc02; }
+        .match-solved { opacity: 0.4; pointer-events: none; border-color: #58cc02 !important; background: #dfffe0 !important; color: #58cc02 !important; box-shadow: none !important; }
+
+        .scenario-text { font-size: 1.2rem; font-weight: 600; text-align: center; margin-bottom: 30px; color: var(--text-color); }
+        .scenario-btn { width: 100%; padding: 20px; border-radius: 16px; border: 2px solid var(--border-color); background: white; margin-bottom: 15px; font-weight: 700; text-align: left; cursor: pointer; border-bottom: 4px solid var(--border-color); }
+        .scenario-btn:hover { background-color: #fcfcfc; }
+        .scenario-btn:active { transform: translateY(4px); border-bottom-width: 0; }
+        
+        .opt-btn { background: white; border: 2px solid var(--border-color); border-bottom: 4px solid var(--border-color); padding: 20px; border-radius: 18px; margin-bottom: 15px; font-weight: 700; cursor: pointer; text-align: left; font-size: 1.05rem; color: var(--text-color); width: 100%; transition: all 0.1s; }
+        .opt-correct { background: #d7ffb8 !important; border-color: #58cc02 !important; color: #58cc02 !important; border-bottom-width: 4px !important; }
+        .opt-wrong { background: #ffdfe0 !important; border-color: var(--primary-red) !important; color: var(--primary-red) !important; border-bottom-width: 4px !important; }
+
+        /* --- CHATBOT --- */
+        #chatWidget { position: absolute; bottom: 80px; right: 20px; z-index: 300; display: flex; flex-direction: column; align-items: flex-end; }
+        #chatBtn { width: 60px; height: 60px; border-radius: 50%; background: var(--primary-blue); color: white; display: flex; justify-content: center; align-items: center; box-shadow: 0 6px 15px rgba(28, 176, 246, 0.4); cursor: pointer; font-size: 30px; transition: transform 0.2s; }
+        #chatBtn:active { transform: scale(0.9); }
+        #chatWindow { display: none; width: 300px; background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); margin-bottom: 15px; overflow: hidden; flex-direction: column; border: 1px solid #eee; }
+        .chat-head { background: var(--primary-blue); color: white; padding: 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+        .chat-msgs { height: 250px; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #f7f9fa; }
+        .msg-bot { background: #e5e5e5; color: #333; padding: 12px; border-radius: 15px 15px 15px 0; align-self: flex-start; max-width: 85%; font-size: 0.9rem; font-weight: 600; }
+        .msg-user { background: var(--primary-blue); color: white; padding: 12px; border-radius: 15px 15px 0 15px; align-self: flex-end; max-width: 85%; font-size: 0.9rem; font-weight: 600; }
+        .chat-input-area { display: flex; padding: 10px; background: white; border-top: 1px solid #eee; }
+        .chat-input-area input { flex: 1; border: none; outline: none; padding: 8px; font-family: 'Nunito', sans-serif; background: #f1f3f5; border-radius: 20px; padding-left: 15px; }
+        .chat-input-area button { background: none; border: none; color: var(--primary-blue); font-weight: 800; margin-left: 10px; cursor: pointer; }
+
+        /* --- MODAL SIN VIDAS --- */
+        #outOfLivesModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; backdrop-filter: blur(5px); }
+        .ool-box { background: white; border-radius: 24px; padding: 30px; text-align: center; max-width: 350px; width: 100%; box-shadow: 0 15px 30px rgba(0,0,0,0.3); }
+
+        @keyframes pulse { 0% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(28, 176, 246, 0.4); } 70% { transform: translateX(-50%) scale(1.1); box-shadow: 0 0 0 15px rgba(28, 176, 246, 0); } 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(28, 176, 246, 0); } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <div class="top-bar">
+        <div style="font-weight: 900; color: #ccc; font-size: 1.2rem; letter-spacing: 1px;">APTIA</div>
+        <div class="lives-container">
+            <span class="material-icons">favorite</span> <span id="livesText">5</span>
+            <div id="rechargeBadge" class="timer-badge">24:00</div>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <div class="nav-item active" id="nav-home" onclick="goTab('home')"><span class="material-icons">home</span><span class="nav-text">Inicio</span></div>
+        <div class="nav-item" id="nav-route" onclick="goTab('route')"><span class="material-icons">map</span><span class="nav-text">Ruta</span></div>
+        <div class="nav-item" id="nav-profile" onclick="goTab('profile')"><span class="material-icons">person</span><span class="nav-text">Perfil</span></div>
+    </div>
+
+    <div id="tab-home" class="screen active-screen">
+        <div class="home-header">
+            <img src="https://i.imgur.com/iMwfD8q.png" class="mascot-img" id="homeAvatar">
+            <span style="color:#aaa; font-weight:700; letter-spacing:1px; text-transform: uppercase; font-size: 0.8rem;">Bienvenido de nuevo</span>
+            <div class="name-box">
+                <input type="text" id="userNameInput" value="Estudiante">
+            </div>
+        </div>
+        <button id="mainBtn" class="btn-main" onclick="goTab('route')">CONTINUAR RUTA</button>
+        <div class="stats-section">
+            <div class="big-stat-card">
+                <div class="big-donut" id="donut-total"><div class="donut-inner" id="txt-total">0%</div></div>
+                <div><h3 style="margin:0; font-size:1.2rem;">Progreso General</h3><span style="font-size:0.85rem; color:#888;">Domina las 5 áreas</span></div>
+            </div>
+            <div class="mini-stats-row">
+                <div class="mini-stat-card"><div class="mini-donut" id="donut-rrhh"><div class="mini-inner" id="txt-rrhh">0%</div></div><span style="font-size:0.6rem; text-align:center;">RRHH</span></div>
+                <div class="mini-stat-card"><div class="mini-donut" id="donut-fin"><div class="mini-inner" id="txt-fin">0%</div></div><span style="font-size:0.6rem; text-align:center;">FINAN</span></div>
+                <div class="mini-stat-card"><div class="mini-donut" id="donut-prod"><div class="mini-inner" id="txt-prod">0%</div></div><span style="font-size:0.6rem; text-align:center;">PROD</span></div>
+                <div class="mini-stat-card"><div class="mini-donut" id="donut-eco"><div class="mini-inner" id="txt-eco">0%</div></div><span style="font-size:0.6rem; text-align:center;">ECON</span></div>
+                <div class="mini-stat-card"><div class="mini-donut" id="donut-eval"><div class="mini-inner" id="txt-eval">0%</div></div><span style="font-size:0.6rem; text-align:center;">EVAL</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-route" class="screen">
+        <h2 style="margin-bottom:25px; text-align:center;">Ejes Académicos</h2>
+        <div class="area-btn" style="background:var(--c-rrhh); border-bottom: 5px solid var(--c-rrhh-dark);" onclick="loadArea('RRHH')"><div><span class="material-icons" style="margin-right:10px; vertical-align:middle;">people</span> RRHH</div><span class="material-icons">chevron_right</span></div>
+        <div class="area-btn" style="background:var(--c-fin); border-bottom: 5px solid var(--c-fin-dark);" onclick="loadArea('Finanzas')"><div><span class="material-icons" style="margin-right:10px; vertical-align:middle;">attach_money</span> Finanzas</div><span class="material-icons">chevron_right</span></div>
+        <div class="area-btn" style="background:var(--c-prod); border-bottom: 5px solid var(--c-prod-dark);" onclick="loadArea('Producción')"><div><span class="material-icons" style="margin-right:10px; vertical-align:middle;">precision_manufacturing</span> Producción</div><span class="material-icons">chevron_right</span></div>
+        <div class="area-btn" style="background:var(--c-eco); border-bottom: 5px solid var(--c-eco-dark);" onclick="loadArea('Economía')"><div><span class="material-icons" style="margin-right:10px; vertical-align:middle;">trending_up</span> Economía</div><span class="material-icons">chevron_right</span></div>
+        <div class="area-btn" style="background:var(--c-eval); border-bottom: 5px solid var(--c-eval-dark);" onclick="loadArea('Evaluación de Proyectos')"><div><span class="material-icons" style="margin-right:10px; vertical-align:middle;">assignment_turned_in</span> Ev. Proyectos</div><span class="material-icons">chevron_right</span></div>
+    </div>
+
+    <div id="tab-map" class="screen" style="padding:0; flex-direction: column;">
+        <div class="path-header">
+            <span class="material-icons" style="font-size:30px; color:#ccc; margin-left: 20px; margin-right:15px; cursor:pointer;" onclick="goTab('route')">arrow_back_ios</span>
+            <div id="mapTitle" class="path-title">ÁREA</div><div style="width:50px;"></div>
+        </div>
+        <div class="snake-wrapper">
+            <div id="mapContainer" class="snake-map"></div>
+        </div>
+    </div>
+
+    <div id="tab-profile" class="screen">
+        <div class="profile-card">
+            <div class="prof-img-edit" onclick="alert('Función de cambio de foto en desarrollo.')">
+                <img src="https://i.imgur.com/iMwfD8q.png" id="profAvatar">
+                <div class="edit-overlay">EDITAR</div>
+            </div>
+            <input type="text" class="prof-input" id="profileNameEdit" value="Estudiante" oninput="syncName()">
+            <br>
+            <div class="badge-free">CUENTA FREEMIUM</div>
+            <p style="color: #666; font-size: 0.9rem; margin-bottom: 25px; line-height: 1.5;">Desbloquea vidas ilimitadas, contenido exclusivo y despídete de los anuncios.</p>
+            <button class="btn-main btn-gold" onclick="alert('Redirigiendo a pasarela de pago Premium...')">SUSCRIBIRSE A PREMIUM</button>
+        </div>
+    </div>
+
+    <div id="quizModal">
+        <div class="q-header">
+            <span class="material-icons" style="font-size:30px; color:#ccc; cursor:pointer;" onclick="exitQuiz()">close</span>
+            <div class="q-bar-bg"><div id="qBar" class="q-bar-fill"></div></div>
+        </div>
+        
+        <div id="theoryContainer" class="game-container">
+            <div class="theory-icon-box"><span class="material-icons theory-icon" id="theoryIcon">lightbulb</span></div>
+            <h3 class="theory-title" id="theoryTitle">Título</h3>
+            <p class="theory-text" id="theoryBody">Texto explicativo...</p>
+        </div>
+        <div id="matchContainer" class="game-container">
+            <h2 style="text-align:center; color:var(--text-color); margin-bottom:20px; font-size:1.1rem;">Relaciona horizontalmente</h2>
+            <div id="matchLayout" class="match-layout"><div id="colLeft" class="match-col"></div><div id="colRight" class="match-col"></div></div>
+        </div>
+        <div id="scenarioContainer" class="game-container">
+            <span class="material-icons" style="font-size:50px; color:var(--primary-blue); margin-bottom:15px;">psychology</span>
+            <p class="scenario-text" id="scenarioText">...</p>
+            <div id="scenarioOpts" style="width:100%;"></div>
+        </div>
+        <div id="quizContainer" class="game-container">
+            <h2 id="qText" style="text-align:center; color:var(--text-color); font-size: 1.4rem;">Pregunta</h2>
+            <div id="optsBox" style="width:100%; margin-top:20px;"></div>
+        </div>
+        <div id="fbArea" class="feedback-area"><button id="fbBtn" class="fb-btn">CONTINUAR</button></div>
+    </div>
+
+    <div id="chatWidget">
+        <div id="chatWindow">
+            <div class="chat-head">
+                <span>Asistente Adminlingo</span>
+                <span class="material-icons" style="cursor:pointer;" onclick="toggleChat()">close</span>
+            </div>
+            <div class="chat-msgs" id="chatBody">
+                <div class="msg-bot">¡Hola! ¿En qué puedo ayudarte el día de hoy?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Escribe tu duda..." onkeypress="handleChatEnter(event)">
+                <button onclick="sendChatMsg()"><span class="material-icons">send</span></button>
+            </div>
+        </div>
+        <div id="chatBtn" onclick="toggleChat()"><span class="material-icons">chat</span></div>
+    </div>
+
+    <div id="outOfLivesModal">
+        <div class="ool-box">
+            <span class="material-icons" style="font-size: 60px; color: var(--primary-red); margin-bottom: 10px;">heart_broken</span>
+            <h2 style="color: var(--text-color); margin: 10px 0;">¡Ups! Sin vidas</h2>
+            <p style="color: #666; font-size: 0.95rem; margin-bottom: 25px;">Tómate un respiro y vuelve mañana para continuar aprendiendo. Si quieres seguir ahora mismo, únete a Premium.</p>
+            <button class="btn-main btn-gold" onclick="alert('Redirigiendo a Premium...')">SUSCRÍBETE A PREMIUM</button>
+            <button style="background:none; border:none; color:#aaa; font-weight:800; cursor:pointer;" onclick="closeOolModal()">Cerrar</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- CONSTANTES ---
+    const IMG_1_STAR = "https://i.imgur.com/OoXLA0Y.png";
+    const IMG_2_STARS = "https://i.imgur.com/lf9nfJl_d.png";
+    const IMG_TROPHY = "https://i.imgur.com/mVHH6Wa.png";
+    const TOTAL_LEVELS_MAP = 30; // 30 niveles
+    const PLAYABLE_LEVELS = 3;   // Solo los primeros 3 jugables
+
+    let state = { 
+        name: "Estudiante", 
+        lives: 5,
+        rechargeTime: null,
+        p: { 'RRHH':0, 'Finanzas':0, 'Producción':0, 'Economía':0, 'Evaluación de Proyectos':0 } 
+    };
+    
+    let curArea = "", curLvl = 0, curQ = 0;
+    let matchState = { selectedLeft: null, pairsFound: 0, totalPairs: 0 };
+    let timerInterval = null;
+
+    /* --- BASE DE DATOS (MANTENIDA INTACTA) --- */
+    const db = {
+        'RRHH': { 
+            1: [ 
+                {type:'theory', title:'Capital Humano', text:'Los empleados no son números, son talento. La clave de RRHH es potenciar sus habilidades.', icon:'sentiment_satisfied_alt'},
+                {type:'match', pairs: [{'t':'Reclutar','m':'Atraer'}, {'t':'Seleccionar','m':'Filtrar'}, {'t':'Contratar','m':'Firmar'}]},
+                {type:'scenario', q:'Un candidato excelente no trae CV impreso a la entrevista. ¿Qué haces?', o:[{t:'Lo descartas por irresponsable', ok:false}, {t:'Lo entrevistas usando la versión digital', ok:true}]},
+                {type:'quiz', q:"¿Cuál es el objetivo principal de RRHH?", o:["Ventas Directas","Gestión del Talento","Mantenimiento"], a:1}
+            ],
+            2: [ 
+                {type:'theory', title:'Ley Federal (LFT)', text:'En México, la LFT protege los derechos del trabajador. Conocerla evita demandas millonarias.', icon:'gavel'},
+                {type:'match', pairs: [{'t':'Aguinaldo','m':'15 Días'}, {'t':'Vacaciones','m':'12 Días'}, {'t':'Jornada','m':'8 Horas'}]},
+                {type:'scenario', q:'Un empleado renuncia voluntariamente. ¿Le corresponde liquidación o finiquito?', o:[{t:'Liquidación (3 meses)', ok:false}, {t:'Finiquito (Proporcionales)', ok:true}]},
+                {type:'quiz', q:"¿Qué ley regula el trabajo en México?", o:["Ley del Seguro","LFT (Ley Federal del Trabajo)","Ley Mercantil"], a:1}
+            ],
+            3: [ 
+                {type:'theory', title:'Clima Laboral', text:'Un empleado feliz es 30% más productivo. El ambiente de trabajo define el éxito.', icon:'mood'},
+                {type:'match', pairs: [{'t':'Tóxico','m':'Baja Prod.'}, {'t':'Inclusivo','m':'Innovación'}, {'t':'Feedback','m':'Mejora'}]},
+                {type:'scenario', q:'Hay rumores de conflicto entre dos gerentes. ¿Qué haces?', o:[{t:'Ignorarlo, son adultos', ok:false}, {t:'Mediar una conversación privada', ok:true}]},
+                {type:'quiz', q:"¿Para qué sirve la Evaluación de Desempeño?", o:["Para despedir","Para medir rendimiento y mejora","Para regañar"], a:1}
+            ]
+        },
+        'Finanzas': {
+            1: [ 
+                {type:'theory', title:'Activos y Pasivos', text:'Regla de oro: Un Activo mete dinero a tu bolsa. Un Pasivo saca dinero de tu bolsa.', icon:'account_balance_wallet'},
+                {type:'match', pairs: [{'t':'Maquinaria','m':'Activo'}, {'t':'Préstamo','m':'Pasivo'}, {'t':'Capital','m':'Patrimonio'}]},
+                {type:'scenario', q:'La empresa tiene dinero extra. ¿Qué es mejor decisión?', o:[{t:'Comprar muebles de lujo', ok:false}, {t:'Invertir en mercancía vendible', ok:true}]},
+                {type:'quiz', q:"¿Qué es un Activo?", o:["Deuda","Bien o derecho (Ingreso)","Gasto"], a:1}
+            ],
+            2: [ 
+                {type:'theory', title:'Liquidez vs Solvencia', text:'Liquidez es tener efectivo YA. Solvencia es tener con qué pagar a largo plazo.', icon:'water_drop'},
+                {type:'match', pairs: [{'t':'Caja Chica','m':'Liquidez Alta'}, {'t':'Edificio','m':'Liquidez Baja'}, {'t':'Cheque','m':'Dinero'}]},
+                {type:'scenario', q:'No hay efectivo para la nómina, pero hay muchas facturas por cobrar. El problema es de:', o:[{t:'Liquidez', ok:true}, {t:'Solvencia', ok:false}]},
+                {type:'quiz', q:"¿Qué muestra el Balance General?", o:["Ventas diarias","Situación financiera (Foto)","Asistencia"], a:1}
+            ],
+            3: [ 
+                {type:'theory', title:'Rentabilidad', text:'No importa cuánto vendas, importa cuánto te queda (Utilidad). Vender mucho con margen bajo es peligroso.', icon:'trending_up'},
+                {type:'match', pairs: [{'t':'Ventas','m':'Ingresos'}, {'t':'Costos','m':'Salidas'}, {'t':'Utilidad','m':'Ganancia'}]},
+                {type:'scenario', q:'Un producto se vende mucho pero deja 1% de ganancia. ¿Qué haces?', o:[{t:'Seguir vendiendo igual', ok:false}, {t:'Subir precio o bajar costo', ok:true}]},
+                {type:'quiz', q:"¿Qué es el Flujo de Caja?", o:["Caja fuerte","Entradas y salidas reales","Ventas a crédito"], a:1}
+            ]
+        },
+        'Producción': {
+            1: [ 
+                {type:'theory', title:'Transformación', text:'El valor se crea cuando transformas algo barato (Materia Prima) en algo útil (Producto).', icon:'precision_manufacturing'},
+                {type:'match', pairs: [{'t':'Madera','m':'Insumo'}, {'t':'Mesa','m':'Producto'}, {'t':'Carpintero','m':'Mano Obra'}]},
+                {type:'scenario', q:'Llegó materia prima de mala calidad pero barata. ¿La usas?', o:[{t:'Sí, para ahorrar', ok:false}, {t:'No, daña la marca', ok:true}]},
+                {type:'quiz', q:"¿Qué es la Materia Prima?", o:["Producto terminado","Insumo base","Basura"], a:1}
+            ],
+            2: [ 
+                {type:'theory', title:'Just in Time', text:'Tener bodegas llenas cuesta dinero (Renta, luz, robos). Produce solo lo que ya vendiste.', icon:'schedule'},
+                {type:'match', pairs: [{'t':'Stock','m':'Inventario'}, {'t':'Merma','m':'Desperdicio'}, {'t':'JIT','m':'Sin Stock'}]},
+                {type:'scenario', q:'El almacén está lleno y no hay ventas. ¿Qué haces?', o:[{t:'Detener producción', ok:true}, {t:'Seguir produciendo', ok:false}]},
+                {type:'quiz', q:"¿Qué es 'Just in Time'?", o:["Llegar tarde","Producir lo justo a tiempo","Tener mucho inventario"], a:1}
+            ],
+            3: [ 
+                {type:'theory', title:'Cuellos de Botella', text:'Una cadena es tan fuerte como su eslabón más débil. Si una máquina es lenta, toda la fábrica es lenta.', icon:'speed'},
+                {type:'match', pairs: [{'t':'Eficiencia','m':'Rápido'}, {'t':'Defecto','m':'Error'}, {'t':'Mejora','m':'Kaizen'}]},
+                {type:'scenario', q:'Una máquina se rompe siempre. ¿La parchas o la cambias?', o:[{t:'Parcharla eternamente', ok:false}, {t:'Analizar cambio (Inversión)', ok:true}]},
+                {type:'quiz', q:"¿Qué es un Cuello de Botella?", o:["Envase","Punto que limita el proceso","Vidrio"], a:1}
+            ]
+        },
+        'Economía': {
+            1: [
+                {type:'theory', title:'Oferta y Demanda', text:'Es la base del mercado. Si hay poco de algo que muchos quieren, el precio sube.', icon:'trending_up'},
+                {type:'match', pairs: [{'t':'Oferta','m':'Vendedores'}, {'t':'Demanda','m':'Compradores'}, {'t':'Equilibrio','m':'Precio ideal'}]},
+                {type:'scenario', q:'Hay una grave escasez de aguacate a nivel nacional. ¿Qué le pasa al precio?', o:[{t:'Baja', ok:false}, {t:'Sube', ok:true}]},
+                {type:'quiz', q:"¿Qué mecanismo define el precio en un mercado libre?", o:["El gobierno","La oferta y la demanda","El clima"], a:1}
+            ],
+            2: [
+                {type:'theory', title:'Inflación', text:'El aumento generalizado de los precios. Tu dinero vale menos con el tiempo.', icon:'price_change'},
+                {type:'match', pairs: [{'t':'Inflación','m':'Sube Precio'}, {'t':'Deflación','m':'Baja Precio'}, {'t':'Poder Adqu.','m':'Lo que compras'}]},
+                {type:'scenario', q:'La inflación es del 10% y tu sueldo no sube. ¿Qué pasa con tu poder adquisitivo?', o:[{t:'Aumenta', ok:false}, {t:'Disminuye', ok:true}]},
+                {type:'quiz', q:"¿Qué es la inflación?", o:["Pérdida de valor del dinero","Aumento de salarios","Ahorro en el banco"], a:0}
+            ],
+            3: [
+                {type:'theory', title:'Macro y Micro', text:'Microeconomía estudia a las personas y empresas. Macroeconomía estudia al país completo.', icon:'public'},
+                {type:'match', pairs: [{'t':'Micro','m':'Familia'}, {'t':'Macro','m':'País'}, {'t':'PIB','m':'Riqueza Nacional'}]},
+                {type:'scenario', q:'Quieres analizar por qué una panadería local quebró. ¿Usas micro o macro?', o:[{t:'Microeconomía', ok:true}, {t:'Macroeconomía', ok:false}]},
+                {type:'quiz', q:"¿Qué mide el Producto Interno Bruto (PIB)?", o:["La deuda personal","El valor de producción de un país","Los impuestos"], a:1}
+            ]
+        },
+        'Evaluación de Proyectos': {
+            1: [
+                {type:'theory', title:'TIR y VAN', text:'Herramientas para saber si una idea de negocio dará ganancias antes de gastar un solo peso.', icon:'assignment_turned_in'},
+                {type:'match', pairs: [{'t':'VAN > 0','m':'Proyecto Bueno'}, {'t':'TIR','m':'Porcentaje retorno'}, {'t':'Inversión','m':'Gasto inicial'}]},
+                {type:'scenario', q:'El Valor Actual Neto (VAN) del proyecto es negativo. ¿Lo ejecutas?', o:[{t:'Sí, por intuición', ok:false}, {t:'No, perderé dinero', ok:true}]},
+                {type:'quiz', q:"¿Qué significa un VAN mayor a cero?", o:["El proyecto genera valor","El proyecto da pérdidas","No hay inversión"], a:0}
+            ],
+            2: [
+                {type:'theory', title:'Estudio de Mercado', text:'No crees un producto sin saber si alguien lo quiere comprar. Primero investiga.', icon:'search'},
+                {type:'match', pairs: [{'t':'Encuesta','m':'Datos primarios'}, {'t':'INEGI','m':'Datos secundarios'}, {'t':'Target','m':'Cliente Ideal'}]},
+                {type:'scenario', q:'Diseñaste una app para ancianos sin preguntarles. ¿Es una buena práctica?', o:[{t:'No, hay que investigar su uso', ok:true}, {t:'Sí, seguro les gusta', ok:false}]},
+                {type:'quiz', q:"¿Cuál es el fin del estudio de mercado?", o:["Hacer publicidad","Comprobar si hay demanda","Contratar personal"], a:1}
+            ],
+            3: [
+                {type:'theory', title:'Riesgos', text:'Todo proyecto puede fallar. Identificar los riesgos te permite crear planes de emergencia (Plan B).', icon:'warning'},
+                {type:'match', pairs: [{'t':'Riesgo Alto','m':'Peligro'}, {'t':'Mitigar','m':'Reducir impacto'}, {'t':'Plan B','m':'Contingencia'}]},
+                {type:'scenario', q:'Tu único proveedor está en otro país con problemas políticos. ¿Qué haces?', o:[{t:'Esperar que no pase nada', ok:false}, {t:'Buscar proveedores locales de respaldo', ok:true}]},
+                {type:'quiz', q:"¿Qué significa 'mitigar' un riesgo?", o:["Eliminarlo mágicamente","Reducir su probabilidad o impacto","Ignorarlo"], a:1}
+            ]
+        }
+    };
+
+    // --- FUNCIONES UI ---
+    function goTab(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('tab-'+id).classList.add('active-screen');
+        if(id==='home') document.getElementById('nav-home').classList.add('active');
+        if(id==='route' || id==='map') document.getElementById('nav-route').classList.add('active');
+        if(id==='profile') document.getElementById('nav-profile').classList.add('active');
+        updateUI();
+    }
+    
+    function syncName() {
+        let n = document.getElementById('profileNameEdit').value;
+        state.name = n || "Estudiante";
+        document.getElementById('userNameInput').value = state.name;
+    }
+
+    function updateUI() {
+        let p = state.p; 
+        let calc = (val) => Math.round((val/PLAYABLE_LEVELS)*100);
+        let pcR = calc(p['RRHH']), pcF = calc(p['Finanzas']), pcP = calc(p['Producción']), pcE = calc(p['Economía']), pcEv = calc(p['Evaluación de Proyectos']);
+        let pcT = Math.round(((p['RRHH']+p['Finanzas']+p['Producción']+p['Economía']+p['Evaluación de Proyectos'])/(PLAYABLE_LEVELS*5))*100);
+        
+        document.getElementById('txt-rrhh').innerText = pcR + "%"; setDonut('donut-rrhh', pcR, 'var(--c-rrhh)');
+        document.getElementById('txt-fin').innerText = pcF + "%"; setDonut('donut-fin', pcF, 'var(--c-fin)');
+        document.getElementById('txt-prod').innerText = pcP + "%"; setDonut('donut-prod', pcP, 'var(--c-prod)');
+        document.getElementById('txt-eco').innerText = pcE + "%"; setDonut('donut-eco', pcE, 'var(--c-eco)');
+        document.getElementById('txt-eval').innerText = pcEv + "%"; setDonut('donut-eval', pcEv, 'var(--c-eval)');
+        
+        document.getElementById('txt-total').innerText = pcT + "%"; setDonut('donut-total', pcT, 'var(--primary-blue)');
+    }
+    function setDonut(id, pct, color) { document.getElementById(id).style.background = `conic-gradient(${color} ${pct}%, #e5e5e5 ${pct}%)`; }
+
+    // --- SISTEMA DE VIDAS ---
+    function updateLivesUI() {
+        document.getElementById('livesText').innerText = state.lives;
+        let badge = document.getElementById('rechargeBadge');
+        if(state.lives < 5) badge.style.display = "inline-block";
+        else badge.style.display = "none";
+    }
+
+    function loseLife() {
+        if(state.lives > 0) {
+            state.lives--;
+            updateLivesUI();
+            if(state.lives < 5 && !state.rechargeTime) {
+                state.rechargeTime = Date.now() + (24 * 60 * 60 * 1000); 
+                startTimer();
+            }
+        }
+        if(state.lives === 0) document.getElementById('outOfLivesModal').style.display = "flex";
+    }
+
+    function closeOolModal() {
+        document.getElementById('outOfLivesModal').style.display = "none";
+        exitQuiz();
+        goTab('home');
+    }
+
+    function startTimer() {
+        if(timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if(!state.rechargeTime) { clearInterval(timerInterval); return; }
+            let diff = state.rechargeTime - Date.now();
+            if(diff <= 0) {
+                state.lives = 5;
+                state.rechargeTime = null;
+                updateLivesUI();
+                clearInterval(timerInterval);
+            } else {
+                let h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                let m = Math.floor((diff / 1000 / 60) % 60);
+                document.getElementById('rechargeBadge').innerText = `${h}h ${m}m`;
+            }
+        }, 1000);
+    }
+
+    function checkLivesAccess() {
+        if(state.lives <= 0) {
+            document.getElementById('outOfLivesModal').style.display = "flex";
+            return false;
+        }
+        return true;
+    }
+
+    // --- MAPA CORREGIDO ---
+    function getCssVar(area) {
+        if(area === 'RRHH') return 'var(--c-rrhh)';
+        if(area === 'Finanzas') return 'var(--c-fin)';
+        if(area === 'Producción') return 'var(--c-prod)';
+        if(area === 'Economía') return 'var(--c-eco)';
+        return 'var(--c-eval)';
+    }
+
+    function loadArea(area) {
+        if(!checkLivesAccess()) return;
+        curArea = area; 
+        let cssVar = getCssVar(area);
+        
+        document.getElementById('mapTitle').innerText = area; 
+        document.getElementById('mapTitle').style.background = cssVar;
+        const container = document.getElementById('mapContainer'); 
+        container.innerHTML = "";
+        
+        const nodeDist = 120; // Distancia entre niveles
+        const extraGap = 180; // ESPACIO GIGANTE DEDICADO SOLO PARA LA PANTERA
+        let currentY = 80;
+        let nodes = [];
+
+        // Calcular altura total considerando los espacios extra
+        let totalH = 80 + (TOTAL_LEVELS_MAP * nodeDist) + (3 * extraGap) + 100; 
+        container.style.height = totalH + "px";
+
+        let svgHTML = `<svg style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1;" preserveAspectRatio="none"><path d="`; 
+        
+        for(let i=1; i<=TOTAL_LEVELS_MAP; i++) {
+            let cx = 50 + 35 * Math.sin(i * 0.65); 
+            let cy = currentY;
+            nodes.push({x: cx, y: cy, i: i});
+            
+            if(i === 1) {
+                svgHTML += `M ${cx}% ${cy}px `;
+            } else {
+                let prev = nodes[i-2];
+                let midY = prev.y + (cy - prev.y)/2; 
+                svgHTML += `C ${prev.x}% ${midY}px, ${cx}% ${midY}px, ${cx}% ${cy}px `;
+            }
+
+            currentY += nodeDist;
+
+            // Si es nivel 10, 20 o 30, CREAMOS UN HUECO EN EL MAPA de 180px para que quepa la pantera perfectamente
+            if (i === 10 || i === 20 || i === 30) {
+                currentY += extraGap; 
+            }
+        }
+        svgHTML += `" fill="none" stroke="#e5e5e5" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/> </svg>`; 
+        container.insertAdjacentHTML('afterbegin', svgHTML);
+
+        nodes.forEach((node, index) => {
+            // Hitos (Panteritas). Al usar (node.y + nodeDist - 10), caen justo en medio del "hueco" que creamos
+            if(node.i === 10) insertDecoration(container, node.y + nodeDist - 10, IMG_1_STAR, "¡1/3 COMPLETADO!");
+            if(node.i === 20) insertDecoration(container, node.y + nodeDist - 10, IMG_2_STARS, "¡2/3 COMPLETADOS!");
+            if(node.i === 30) insertDecoration(container, node.y + nodeDist - 10, IMG_TROPHY, "¡ÁREA TERMINADA!");
+
+            // Nubes: Mucho más grandes y acomodadas en los bordes para no estorbar a las bolitas
+            if(node.i % 4 === 0 && node.i !== 10 && node.i !== 20 && node.i !== 30) {
+                let isRight = node.x < 50; // Si la bolita está a la izquierda (x < 50%), la nube va a la derecha
+                insertAd(container, node.y - 40, isRight);
+            }
+
+            let btn = document.createElement('div'); 
+            btn.className = "level-btn"; 
+            btn.style.left = node.x + "%"; 
+            btn.style.top = (node.y - 35) + "px"; 
+            btn.style.transform = "translateX(-50%)";
+            btn.innerText = node.i; // SIEMPRE MUESTRA EL NÚMERO
+            
+            let userLvl = state.p[area];
+            
+            if (node.i <= PLAYABLE_LEVELS) {
+                if(node.i <= userLvl) { 
+                    btn.style.background = cssVar; 
+                    btn.onclick = () => alert("Nivel repasado."); 
+                } 
+                else if (node.i === userLvl + 1) { 
+                    btn.style.background = cssVar; btn.onclick = () => tryLevel(node.i); btn.style.animation = "pulse 2s infinite"; 
+                } 
+                else { 
+                    btn.style.background = "#e5e5e5"; btn.style.color = "#aaa"; btn.style.pointerEvents = "none"; 
+                }
+            } else {
+                btn.style.background = cssVar; 
+                btn.onclick = () => alert("Nivel Próximo (Simulado Completo)");
+            }
+            container.appendChild(btn);
+        });
+        goTab('map');
+    }
+    
+    function insertDecoration(c, y, url, text) { 
+        let d = document.createElement('div'); 
+        d.style.position = "absolute"; d.style.top = y + "px"; d.style.width = "100%"; d.style.display = "flex"; d.style.justifyContent = "center"; d.style.zIndex = "4"; d.style.pointerEvents = "none";
+        d.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;text-align:center"><img src="${url}" style="width:160px;height:160px;object-fit:contain;filter:drop-shadow(0 8px 15px rgba(0,0,0,0.15))"><span style="font-size:0.85rem;font-weight:900;color:#888;margin-top:-15px;background:rgba(255,255,255,0.95);padding:6px 16px;border-radius:15px;box-shadow:0 4px 10px rgba(0,0,0,0.1);">${text}</span></div>`; 
+        c.appendChild(d); 
+    }
+
+    function insertAd(c, y, isRight) {
+        let ad = document.createElement('div');
+        ad.style.position = "absolute";
+        ad.style.top = y + "px";
+        ad.style.zIndex = "3";
+        ad.style.display = "flex";
+        ad.style.justifyContent = "center";
+        ad.style.alignItems = "center";
+        
+        // Acomodadas de forma inteligente en los bordes
+        if (isRight) {
+            ad.style.right = "8%"; 
+        } else {
+            ad.style.left = "8%";
+        }
+
+        ad.innerHTML = `
+            <span class="material-icons" style="font-size: 140px; color: white; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.08));">cloud</span>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Logo_TotalPlay.svg/3840px-Logo_TotalPlay.svg.png" style="position: absolute; width: 55px; object-fit: contain;">
+        `;
+        c.appendChild(ad);
+    }
+
+    // --- MOTOR DE JUEGO ---
+    function tryLevel(n) { 
+        if(!checkLivesAccess()) return;
+        curLvl = n; curQ = 0; showQuiz(); 
+    }
+    function showQuiz() { document.getElementById('quizModal').style.display = 'flex'; loadQ(); }
+    function exitQuiz() { document.getElementById('quizModal').style.display = 'none'; }
+    
+    function loadQ() {
+        let levelData = db[curArea][curLvl]; let item = levelData[curQ];
+        document.querySelectorAll('.game-container').forEach(el => el.style.display = 'none');
+        document.getElementById('fbArea').style.display = 'none';
+        document.getElementById('qBar').style.width = ((curQ/levelData.length)*100) + "%";
+        
+        if(item.type === 'theory') renderTheory(item);
+        else if(item.type === 'match') renderMatch(item);
+        else if(item.type === 'scenario') renderScenario(item);
+        else if(item.type === 'quiz') renderQuiz(item);
+    }
+    
+    function renderTheory(item) { document.getElementById('theoryContainer').style.display = 'flex'; document.getElementById('theoryTitle').innerText = item.title; document.getElementById('theoryBody').innerText = item.text; document.getElementById('theoryIcon').innerText = item.icon; showFeedback("¡ENTENDIDO!", "var(--primary-blue)", nextQ); }
+    
+    function renderMatch(item) {
+        document.getElementById('matchContainer').style.display = 'flex'; let leftCol = document.getElementById('colLeft'); let rightCol = document.getElementById('colRight'); leftCol.innerHTML = ""; rightCol.innerHTML = "";
+        let leftItems = [], rightItems = []; item.pairs.forEach((p, i) => { leftItems.push({ txt: p.t, id: i }); rightItems.push({ txt: p.m, id: i }); }); rightItems.sort(() => Math.random() - 0.5);
+        matchState = { selectedLeft: null, pairsFound: 0, totalPairs: item.pairs.length };
+        leftItems.forEach(item => { let btn = document.createElement('div'); btn.className = "match-btn-left"; btn.innerText = item.txt; btn.dataset.id = item.id; btn.onclick = () => handleLeftClick(btn); leftCol.appendChild(btn); });
+        rightItems.forEach(item => { let btn = document.createElement('div'); btn.className = "match-btn-right"; btn.innerText = item.txt; btn.dataset.id = item.id; btn.onclick = () => handleRightClick(btn); rightCol.appendChild(btn); });
+    }
+    function handleLeftClick(btn) { if(btn.classList.contains('match-solved')) return; if(matchState.selectedLeft) matchState.selectedLeft.classList.remove('selected'); btn.classList.add('selected'); matchState.selectedLeft = btn; }
+    function handleRightClick(btn) { 
+        if(btn.classList.contains('match-solved')) return; 
+        if(!matchState.selectedLeft) { alert("Selecciona primero un concepto azul."); return; } 
+        if(matchState.selectedLeft.dataset.id === btn.dataset.id) { 
+            matchState.selectedLeft.classList.remove('selected'); matchState.selectedLeft.classList.add('match-solved'); btn.classList.add('match-solved'); btn.classList.add('active'); matchState.selectedLeft = null; matchState.pairsFound++; 
+            if(matchState.pairsFound === matchState.totalPairs) showFeedback("¡BIEN HECHO!", "var(--primary-green)", nextQ); 
+        } else { 
+            btn.classList.add('opt-wrong'); 
+            loseLife();
+            setTimeout(() => { if(state.lives > 0) btn.classList.remove('opt-wrong'); else failLevel(); }, 500); 
+        } 
+    }
+    
+    function renderScenario(item) { 
+        document.getElementById('scenarioContainer').style.display = 'flex'; document.getElementById('scenarioText').innerText = item.q; let box = document.getElementById('scenarioOpts'); box.innerHTML = ""; 
+        item.o.forEach(opt => { 
+            let btn = document.createElement('button'); btn.className = "scenario-btn"; btn.innerText = opt.t; 
+            btn.onclick = () => { 
+                if(opt.ok) { btn.classList.add('opt-correct'); showFeedback("CORRECTO", "var(--primary-green)", nextQ); } 
+                else { 
+                    btn.classList.add('opt-wrong'); loseLife();
+                    if(state.lives > 0) showFeedback("REINTENTAR", "var(--primary-red)", failLevel);
+                    else failLevel();
+                } 
+            }; box.appendChild(btn); 
+        }); 
+    }
+    
+    function renderQuiz(item) { 
+        document.getElementById('quizContainer').style.display = 'flex'; document.getElementById('qText').innerText = item.q; let box = document.getElementById('optsBox'); box.innerHTML = ""; 
+        item.o.forEach((opt, idx) => { 
+            let b = document.createElement('button'); b.className = "opt-btn"; b.innerText = opt; 
+            b.onclick = () => { 
+                document.querySelectorAll('.opt-btn').forEach(btn => btn.disabled=true); 
+                if(idx === item.a) { b.classList.add('opt-correct'); showFeedback("SIGUIENTE", "var(--primary-green)", nextQ); } 
+                else { 
+                    b.classList.add('opt-wrong'); loseLife();
+                    if(state.lives > 0) showFeedback("REINTENTAR", "var(--primary-red)", failLevel);
+                    else failLevel();
+                } 
+            }; box.appendChild(b); 
+        }); 
+    }
+    
+    function showFeedback(txt, color, action) { let fbArea = document.getElementById('fbArea'); let fbBtn = document.getElementById('fbBtn'); fbArea.style.display = "block"; fbBtn.innerText = txt; fbBtn.style.background = color; fbBtn.style.borderBottomColor = "rgba(0,0,0,0.2)"; fbBtn.onclick = action; }
+    function nextQ() { curQ++; if(curQ < db[curArea][curLvl].length) loadQ(); else { state.p[curArea] = curLvl; exitQuiz(); loadArea(curArea); } }
+    function failLevel() { exitQuiz(); if(state.lives > 0) alert("Inténtalo de nuevo."); }
+
+    // --- CHATBOT ---
+    function toggleChat() {
+        let cw = document.getElementById('chatWindow');
+        cw.style.display = (cw.style.display === "flex") ? "none" : "flex";
+    }
+    function handleChatEnter(e) { if(e.key === 'Enter') sendChatMsg(); }
+    function sendChatMsg() {
+        let input = document.getElementById('chatInput');
+        let val = input.value.trim();
+        if(!val) return;
+        let body = document.getElementById('chatBody');
+        body.innerHTML += `<div class="msg-user">${val}</div>`;
+        input.value = "";
+        body.scrollTop = body.scrollHeight; 
+    }
+
+    // Inicializar UI al cargar
+    updateUI();
+    updateLivesUI();
+
+</script>
+</body>
+</html>
